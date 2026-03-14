@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Scanner Puente</title>
+    <script src="https://unpkg.com/html5-qrcode"></script>
+    <style>
+        body { margin: 0; background: #000; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; font-family: sans-serif; }
+        #reader { width: 100%; max-width: 500px; }
+        .info { color: white; margin-top: 20px; text-align: center; padding: 10px; }
+    </style>
+</head>
+<body>
+    <div id="reader"></div>
+    <div class="info">Enfoque el código QR de la CURP</div>
+
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const returnUrl = urlParams.get('ret'); // URL de tu Google Apps Script
+
+        const html5QrCode = new Html5Qrcode("reader");
+        html5QrCode.start(
+            { facingMode: "environment" }, 
+            { fps: 20, qrbox: { width: 250, height: 250 } },
+            (qrText) => {
+                // Al detectar, redirige de vuelta a Google con el dato
+                window.location.href = returnUrl + "?qr=" + encodeURIComponent(qrText);
+            }
+        ).catch(err => {
+            alert("Error de cámara: " + err);
+        });
+    </script>
+</body>
+</html>
