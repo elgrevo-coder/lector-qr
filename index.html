@@ -16,19 +16,18 @@
             flex-direction: column; 
             height: 100vh; 
         }
-        /* Contenedor del escáner a pantalla completa */
+        /* Video a pantalla completa */
         #reader { 
             width: 100%; 
-            height: 100% !important; 
+            height: 100vh !important; 
             border: none !important;
         }
-        /* Ajuste para que el video cubra toda el área sin franjas negras */
         #reader video {
             object-fit: cover !important;
             height: 100vh !important;
             width: 100vw !important;
         }
-        /* Capa superior con diseño institucional */
+        /* Capa superior */
         .overlay {
             position: absolute;
             top: 0;
@@ -38,18 +37,18 @@
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            pointer-events: none; /* Permite que el click pase al video si es necesario */
+            pointer-events: none;
         }
         .header-msg {
-            background: rgba(106, 27, 49, 0.85); /* Color guinda con transparencia */
+            background: rgba(106, 27, 49, 0.9);
             color: white;
             text-align: center;
-            padding: 20px 10px;
-            font-size: 1.1rem;
-            font-weight: bold;
-            pointer-events: auto;
+            padding: 25px 10px;
+            font-size: 1.2rem;
+            font-weight: 800;
+            letter-spacing: 1px;
         }
-        /* Marco de escaneo más grande y visible */
+        /* Zona de escaneo AMPLIADA */
         .scan-region {
             flex-grow: 1;
             display: flex;
@@ -57,34 +56,46 @@
             justify-content: center;
         }
         .scan-box {
-            width: 280px;
-            height: 280px;
-            border: 4px solid #fff;
-            box-shadow: 0 0 0 4000px rgba(0, 0, 0, 0.5); /* Oscurece lo que está fuera del cuadro */
-            border-radius: 20px;
+            width: 85vw; /* Ocupa el 85% del ancho de la pantalla */
+            height: 85vw; /* Cuadrado perfecto */
+            max-width: 350px; /* Límite para pantallas grandes */
+            max-height: 350px;
+            border: 5px solid #fff;
+            box-shadow: 0 0 0 4000px rgba(0, 0, 0, 0.4); /* Sombra más clara para ver mejor */
+            border-radius: 30px;
             position: relative;
         }
-        .scan-box::after {
+        /* Esquinas reforzadas para guiar el ojo */
+        .scan-box::before {
             content: "";
+            position: absolute;
+            top: -10px; left: -10px; right: -10px; bottom: -10px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 35px;
+        }
+        /* Línea de escaneo láser */
+        .laser {
             position: absolute;
             top: 50%;
             left: 5%;
             width: 90%;
-            height: 2px;
+            height: 3px;
             background: #ff0000;
-            box-shadow: 0 0 8px #ff0000;
-            animation: scanning 2s infinite ease-in-out;
+            box-shadow: 0 0 15px #ff0000;
+            animation: scanning 2.5s infinite ease-in-out;
+            border-radius: 10px;
         }
         @keyframes scanning {
-            0%, 100% { top: 10%; }
-            50% { top: 90%; }
+            0%, 100% { top: 5%; }
+            50% { top: 95%; }
         }
         .footer-msg {
-            background: rgba(0, 0, 0, 0.7);
-            color: #ddd;
+            background: rgba(0, 0, 0, 0.8);
+            color: #fff;
             text-align: center;
-            padding: 15px;
-            font-size: 0.8rem;
+            padding: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
         }
     </style>
 </head>
@@ -93,11 +104,13 @@
     <div id="reader"></div>
 
     <div class="overlay">
-        <div class="header-msg">ESCANEANDO CÓDIGO QR</div>
+        <div class="header-msg">ALIMENTACIÓN PARA EL BIENESTAR</div>
         <div class="scan-region">
-            <div class="scan-box"></div>
+            <div class="scan-box">
+                <div class="laser"></div>
+            </div>
         </div>
-        <div class="footer-msg">Enfoque la CURP dentro del cuadro</div>
+        <div class="footer-msg">CENTRE EL CÓDIGO QR EN EL RECUADRO</div>
     </div>
 
     <script>
@@ -106,31 +119,29 @@
 
         const html5QrCode = new Html5Qrcode("reader");
 
-        // Configuración para aprovechar el hardware al máximo
         const config = { 
-            fps: 25, // Más frames por segundo = escaneo más fluido
-            qrbox: { width: 280, height: 280 },
-            aspectRatio: 1.0 // Fuerza un área cuadrada para el sensor
+            fps: 30, // Máxima fluidez
+            qrbox: function(viewfinderWidth, viewfinderHeight) {
+                // Dinámico: el área de escaneo se adapta al tamaño del visor
+                const minEdge = Math.min(viewfinderWidth, viewfinderHeight);
+                const fontSize = Math.floor(minEdge * 0.75); // 75% del ancho disponible
+                return { width: fontSize, height: fontSize };
+            },
+            aspectRatio: 1.0
         };
 
-        // Iniciar con la mejor resolución posible
         html5QrCode.start(
             { facingMode: "environment" }, 
             config,
             (qrText) => {
-                // Vibración corta para avisar éxito (si el celular lo permite)
-                if (navigator.vibrate) navigator.vibrate(100);
-
+                if (navigator.vibrate) navigator.vibrate(150);
                 if (returnUrl) {
                     const finalUrl = returnUrl + (returnUrl.includes('?') ? '&' : '?') + "qr=" + encodeURIComponent(qrText);
                     window.top.location.href = finalUrl;
                 }
             }
         ).catch(err => {
-            console.error("Error de cámara:", err);
-            // Si falla el acceso, mostrar un mensaje claro
-            document.querySelector('.header-msg').innerText = "ERROR DE CÁMARA";
-            document.querySelector('.header-msg').style.background = "red";
+            console.error(err);
         });
     </script>
 </body>
