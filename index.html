@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Escáner Pro Bienestar</title>
+    <title>Escáner Full View</title>
     <script src="https://unpkg.com/html5-qrcode"></script>
     <style>
         body { 
@@ -16,18 +16,17 @@
             flex-direction: column; 
             height: 100vh; 
         }
-        /* Video a pantalla completa */
+        /* Video a pantalla completa real */
         #reader { 
             width: 100%; 
             height: 100vh !important; 
-            border: none !important;
         }
         #reader video {
             object-fit: cover !important;
             height: 100vh !important;
             width: 100vw !important;
         }
-        /* Capa superior */
+        /* Capa superior de la interfaz */
         .overlay {
             position: absolute;
             top: 0;
@@ -36,66 +35,56 @@
             height: 100%;
             display: flex;
             flex-direction: column;
-            justify-content: space-between;
             pointer-events: none;
         }
         .header-msg {
             background: rgba(106, 27, 49, 0.9);
             color: white;
             text-align: center;
-            padding: 25px 10px;
-            font-size: 1.2rem;
+            padding: 20px 10px;
+            font-size: 1.1rem;
             font-weight: 800;
-            letter-spacing: 1px;
         }
-        /* Zona de escaneo AMPLIADA */
+        /* ZONA DE ESCANEO MAXIMIZADA */
         .scan-region {
             flex-grow: 1;
             display: flex;
             align-items: center;
             justify-content: center;
+            padding: 10px;
         }
         .scan-box {
-            width: 85vw; /* Ocupa el 85% del ancho de la pantalla */
-            height: 85vw; /* Cuadrado perfecto */
-            max-width: 350px; /* Límite para pantallas grandes */
-            max-height: 350px;
-            border: 5px solid #fff;
-            box-shadow: 0 0 0 4000px rgba(0, 0, 0, 0.4); /* Sombra más clara para ver mejor */
-            border-radius: 30px;
+            width: 92vw; /* Casi todo el ancho del celular */
+            height: 92vw; /* Mantiene proporción cuadrada */
+            max-width: 450px; /* Para tablets o pantallas muy grandes */
+            max-height: 450px;
+            border: 6px solid #fff;
+            box-shadow: 0 0 0 4000px rgba(0, 0, 0, 0.45);
+            border-radius: 15px;
             position: relative;
         }
-        /* Esquinas reforzadas para guiar el ojo */
-        .scan-box::before {
-            content: "";
-            position: absolute;
-            top: -10px; left: -10px; right: -10px; bottom: -10px;
-            border: 2px solid rgba(255,255,255,0.3);
-            border-radius: 35px;
-        }
-        /* Línea de escaneo láser */
+        /* Láser de escaneo más ancho */
         .laser {
             position: absolute;
-            top: 50%;
             left: 5%;
             width: 90%;
-            height: 3px;
+            height: 4px;
             background: #ff0000;
-            box-shadow: 0 0 15px #ff0000;
-            animation: scanning 2.5s infinite ease-in-out;
+            box-shadow: 0 0 20px #ff0000;
+            animation: scanning 2s infinite linear;
             border-radius: 10px;
         }
         @keyframes scanning {
-            0%, 100% { top: 5%; }
+            0% { top: 5%; }
             50% { top: 95%; }
+            100% { top: 5%; }
         }
         .footer-msg {
-            background: rgba(0, 0, 0, 0.8);
+            background: rgba(0, 0, 0, 0.85);
             color: #fff;
             text-align: center;
-            padding: 20px;
+            padding: 15px;
             font-size: 0.9rem;
-            font-weight: 600;
         }
     </style>
 </head>
@@ -104,13 +93,13 @@
     <div id="reader"></div>
 
     <div class="overlay">
-        <div class="header-msg">ALIMENTACIÓN PARA EL BIENESTAR</div>
+        <div class="header-msg">ESCANEANDO CURP</div>
         <div class="scan-region">
             <div class="scan-box">
                 <div class="laser"></div>
             </div>
         </div>
-        <div class="footer-msg">CENTRE EL CÓDIGO QR EN EL RECUADRO</div>
+        <div class="footer-msg">POSICIONE EL QR DENTRO DEL RECUADRO BLANCO</div>
     </div>
 
     <script>
@@ -119,13 +108,14 @@
 
         const html5QrCode = new Html5Qrcode("reader");
 
+        // Configuración de área de lectura lógica
         const config = { 
-            fps: 30, // Máxima fluidez
-            qrbox: function(viewfinderWidth, viewfinderHeight) {
-                // Dinámico: el área de escaneo se adapta al tamaño del visor
+            fps: 30,
+            qrbox: (viewfinderWidth, viewfinderHeight) => {
+                // Hacemos que la zona de lectura interna sea casi igual de grande que el visor visual
                 const minEdge = Math.min(viewfinderWidth, viewfinderHeight);
-                const fontSize = Math.floor(minEdge * 0.75); // 75% del ancho disponible
-                return { width: fontSize, height: fontSize };
+                const size = Math.floor(minEdge * 0.9); // 90% del área de visión es sensible al QR
+                return { width: size, height: size };
             },
             aspectRatio: 1.0
         };
@@ -134,15 +124,13 @@
             { facingMode: "environment" }, 
             config,
             (qrText) => {
-                if (navigator.vibrate) navigator.vibrate(150);
+                if (navigator.vibrate) navigator.vibrate(100);
                 if (returnUrl) {
                     const finalUrl = returnUrl + (returnUrl.includes('?') ? '&' : '?') + "qr=" + encodeURIComponent(qrText);
                     window.top.location.href = finalUrl;
                 }
             }
-        ).catch(err => {
-            console.error(err);
-        });
+        ).catch(err => console.error(err));
     </script>
 </body>
 </html>
